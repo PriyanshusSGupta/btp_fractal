@@ -1,0 +1,190 @@
+# 8. References and Assets
+
+---
+
+## 11. REFERENCES & CITATIONS
+
+### External APIs and Data Sources
+
+| Name | URL / Import Path | Used For |
+|---|---|---|
+| USGS FDSN Earthquake Catalog | `https://earthquake.usgs.gov/fdsnws/event/1/query` | Primary earthquake catalog source; fetched via GET with GeoJSON format in `backend/main.py` `get_catalog()` |
+| NCS India RISEQ Archive | `https://riseq.seismo.gov.in/riseq/Earthquake/archive` | Secondary earthquake catalog source for Indian regional data; fetched via POST with HTML-embedded GeoJSON in `backend/main.py` `get_catalog_riseq()` |
+| OpenStreetMap Tile Server | `https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png` | Map tile background in `EarthquakeMap.jsx` and `FaultFractalView.jsx` via Leaflet `TileLayer` |
+
+### Python Libraries
+
+| Name | Import Path | Used For |
+|---|---|---|
+| FastAPI | `fastapi` (v0.115.12) | Web framework for all API endpoints |
+| Uvicorn | `uvicorn` (v0.34.0) | ASGI server to run the FastAPI app |
+| httpx | `httpx` (v0.28.1) | Async HTTP client for USGS and RISEQ API calls |
+| Pydantic | `pydantic` (v2.11.3) | Request/response data validation and serialisation |
+| pandas | `pandas` (v2.2.3) | CSV parsing and time column conversion in `/upload` endpoint |
+| python-multipart | `python-multipart` (v0.0.20) | Enables file upload (`UploadFile`) in FastAPI |
+| json5 | `json5` (v0.9.28) | Parses JS-style GeoJSON objects from RISEQ HTML responses |
+| Shapely | `shapely` (v2.0.6) | Parses GeoJSON LineString/MultiLineString geometries for fault fractal analysis |
+| Pillow | `PIL` / `Pillow` (v11.2.1) | Rasterises fault trace segments onto binary grid for box-counting |
+| NumPy | `numpy` (v2.2.5) | `numpy.polyfit` for log-log regression in box-counting fractal dimension |
+| math (stdlib) | `math` | `log10`, `log`, `floor`, `radians`, `sin`, `cos`, `asin`, `sqrt`, `hypot` — used throughout seismic math functions |
+| io (stdlib) | `io` | `io.BytesIO` for in-memory CSV parsing |
+| json (stdlib) | `json` | Parsing GeoJSON file uploads in `/fault-fractal` |
+| re (stdlib) | `re` | Imported in `backend/main.py` (NOT FOUND IN REPO — imported but no `re` usage visible in the read portion) |
+| datetime (stdlib) | `datetime` | Timestamp construction for RISEQ events and timeseries window centre dates |
+| typing (stdlib) | `typing` | `List`, `Optional` type hints throughout |
+
+### JavaScript / React Libraries
+
+| Name | Import Path | Used For |
+|---|---|---|
+| React | `react` (v^19.2.5) | UI framework; all components are functional components with hooks |
+| React DOM | `react-dom` (v^19.2.5) | DOM rendering via `createRoot` |
+| Axios | `axios` (v^1.15.2) | HTTP client for all backend API calls; configured with `baseURL: '/api'` |
+| Leaflet | `leaflet` (v^1.9.4) | Interactive map library |
+| React-Leaflet | `react-leaflet` (v^5.0.0) | React bindings for Leaflet: `MapContainer`, `TileLayer`, `CircleMarker`, `Circle`, `Polyline`, `Popup`, `Tooltip`, `useMap`, `useMapEvents` |
+| Plotly.js | `plotly.js` (v^3.5.0) | Charting library for all scientific plots |
+| React-Plotly.js | `react-plotly.js` (v^2.6.0) | React wrapper for Plotly; used as `<Plot>` in all chart components |
+| Vite | `vite` (v^8.0.9) | Build tool and dev server |
+| Tailwind CSS | `tailwindcss` (v^4.2.4) | Utility-first CSS framework for all styling |
+| @vitejs/plugin-react | `@vitejs/plugin-react` (v^6.0.1) | Vite plugin for React JSX transform |
+| @tailwindcss/vite | `@tailwindcss/vite` (v^4.2.4) | Tailwind v4 Vite integration plugin |
+| ESLint | `eslint` (v^9.39.4) | JavaScript linter |
+| eslint-plugin-react-hooks | `eslint-plugin-react-hooks` (v^7.1.1) | React hooks linting rules |
+| eslint-plugin-react-refresh | `eslint-plugin-react-refresh` (v^0.5.2) | Fast refresh linting |
+
+### Literature References (from validationPresets.js)
+
+| Reference | Context |
+|---|---|
+| Bhattacharya et al. (2017) | b ~0.6–0.7 and D₂ > 1.6 in Himalayan seismic belt before 2015 Nepal Gorkha M7.8 |
+| Panda et al. (2018) | Anomalous b-value drop ~3 months before Nepal 2015 |
+| Kayal et al. (2002) | Sustained low b-value (b ~0.5–0.65) in Kutch rift zone before Bhuj 2001 M7.6 |
+| Roy & Mondal (2012) | b-value and D₂ (~1.3–1.5) for Bhuj 2001 |
+| Mukhopadhyay et al. (2010) | b-values 0.7–0.9 in NW Himalaya; decrease to ~0.65 before Kashmir 2005 M7.6; D₂ 1.4–1.7 |
+| Guvercin et al. (2022) | Seismic quiescence and b ~0.7 along East Anatolian Fault before Turkey 2023 M7.8 |
+| AFAD (2023) | Post-event analysis of Turkey-Syria 2023 Kahramanmaras sequence |
+| Melgar et al. (2023) | Post-event analysis of Turkey-Syria 2023 |
+
+---
+
+## 12. RAW ASSETS INVENTORY
+
+### Complete File List
+
+#### Root Level
+| Path | Description |
+|---|---|
+| `README.md` | Project log / developer reference document; describes architecture, endpoints, seismic math, known issues |
+| `earthquakes.csv` | Sample earthquake data (8 events, M≥5, India, 2024-04-22 to 2024-07-31); generated by scraper scripts; 874 bytes |
+| `script.py` | Standalone RISEQ scraper using json5 brace-matching; saves to `earthquakes.csv` |
+| `bs_script.py` | Standalone RISEQ scraper using BeautifulSoup HTML table parsing; saves to `earthquakes.csv` |
+
+#### Backend
+| Path | Description |
+|---|---|
+| `backend/__init__.py` | Empty Python package marker |
+| `backend/main.py` | All FastAPI endpoints and seismic math functions; 962 lines |
+| `backend/models.py` | All Pydantic request/response models; 10 model classes |
+| `backend/requirements.txt` | Pinned Python dependencies; 10 packages |
+
+#### Frontend — Config
+| Path | Description |
+|---|---|
+| `frontend/package.json` | npm package manifest; dependencies, devDependencies, scripts |
+| `frontend/vite.config.js` | Vite configuration; React plugin, Tailwind plugin, `/api` proxy, optimizeDeps for Plotly |
+| `frontend/eslint.config.js` | ESLint configuration |
+| `frontend/index.html` | HTML entry point; mounts `<div id="root">` |
+| `frontend/.gitignore` | Git ignore rules for frontend |
+| `frontend/README.md` | Vite template default README (not project-specific) |
+
+#### Frontend — Source
+| Path | Description |
+|---|---|
+| `frontend/src/main.jsx` | React entry point; `createRoot`, imports `leafletIconFix` |
+| `frontend/src/App.jsx` | Root component; tab bar (3 tabs); shared catalog state |
+| `frontend/src/api.js` | All axios API calls (6 functions) |
+| `frontend/src/index.css` | Tailwind directives + Leaflet CSS |
+| `frontend/src/leafletIconFix.js` | Fixes Leaflet marker icons broken by Vite asset hashing |
+
+#### Frontend — Views
+| Path | Description |
+|---|---|
+| `frontend/src/views/SpatialAnalysisView.jsx` | Spatial Analysis tab; sidebar + map + charts; spatial circle state management |
+| `frontend/src/views/PrecursorMonitorView.jsx` | Precursor Monitor tab; timeseries + validation mode + anomaly summary; shared x-axis zoom |
+| `frontend/src/views/FaultFractalView.jsx` | Fault Fractal tab; GeoJSON upload + fault map + box-counting chart + data table |
+
+#### Frontend — Components
+| Path | UI Responsibility |
+|---|---|
+| `frontend/src/components/Sidebar.jsx` | Region selector (USGS + RISEQ), preset buttons, CSV upload, spatial mode toggle, radius slider, global analysis results, spatial window history table, CSV download button |
+| `frontend/src/components/EarthquakeMap.jsx` | Leaflet map; magnitude-coloured circle markers; spatial circle overlay; fly-to-bounds; popup with event details; magnitude legend |
+| `frontend/src/components/MagnitudeChart.jsx` | Gutenberg-Richter plot (Plotly); log₁₀(cumulative count) vs magnitude; fitted G-R line; Mc vertical marker |
+| `frontend/src/components/CorrelationChart.jsx` | Correlation integral plot (Plotly); log C(r) vs log r; fitted D₂ slope line; scaling regime boundary markers at 1 km and 500 km |
+| `frontend/src/components/PrecursorMonitor.jsx` | Timeseries controls bar; window_days, step_days, mainshock_magnitude, min_events inputs; "Run Time-Series Analysis" button |
+| `frontend/src/components/D2TimeseriesChart.jsx` | D₂ over time (Plotly); teal line; rolling mean (white dashed); mean−1σ band; anomaly markers (hollow white squares); mainshock vertical lines; absolute threshold at D₂=1.4 |
+| `frontend/src/components/BValueTimeseriesChart.jsx` | b-value over time (Plotly); orange line; rolling mean; mean−1σ band; anomaly markers; mainshock lines; absolute threshold at b=0.8 |
+| `frontend/src/components/AnomalyDetectionSummary.jsx` | Per-mainshock anomaly cards; red alert card (anomaly detected) or grey card (no signal); click to zoom charts to precursor window |
+| `frontend/src/components/ValidationMode.jsx` | Collapsible validation mode panel; dropdown of 4 historical presets; region summary grid; literature reference box; "Load & Analyze" button |
+
+#### Frontend — Data
+| Path | Description |
+|---|---|
+| `frontend/src/data/validationPresets.js` | Static data for 4 historical earthquake presets: Nepal 2015, Bhuj 2001, Kashmir 2005, Turkey 2023; catalog params, timeseries params, literature summaries |
+
+#### Frontend — Utils
+| Path | Description |
+|---|---|
+| `frontend/src/utils/anomalyDetection.js` | `detectAnomalies()`, `getD2AnomalyDates()`, `getBValueAnomalyDates()` — adaptive threshold anomaly detection logic |
+| `frontend/src/utils/exportCsv.js` | `downloadCsv()` — browser CSV download; `SPATIAL_CSV_COLUMNS` constant |
+| `frontend/src/utils/haversine.js` | `haversineKm()` — great-circle distance; `eventsWithinRadius()` — spatial circle filter |
+| `frontend/src/utils/mainshockOverlays.js` | `mainshockShapes()`, `mainshockAnnotations()`, `toMainshockDates()` — shared Plotly shapes/annotations for mainshock vertical lines |
+
+#### Frontend — Assets
+| Path | Description |
+|---|---|
+| `frontend/src/assets/hero.png` | Hero/banner image (binary; content unknown) |
+| `frontend/src/assets/react.svg` | React logo SVG (Vite template default) |
+| `frontend/src/assets/vite.svg` | Vite logo SVG (Vite template default) |
+| `frontend/public/favicon.svg` | Browser tab favicon SVG |
+| `frontend/public/icons.svg` | Icon sprite SVG (content unknown) |
+
+#### Frontend — Build Output
+| Path | Description |
+|---|---|
+| `frontend/dist/` | Vite production build output (closed directory; not inspected) |
+| `frontend/node_modules/` | npm dependencies (closed directory; not inspected) |
+
+---
+
+### Data Files Summary
+
+| File | Format | Size | Content |
+|---|---|---|---|
+| `earthquakes.csv` | CSV | 874 bytes | 8 earthquake events; columns: datetime, lat, lon, depth_km, magnitude_raw, location, magnitude; India region, M≥5, 2024-04-22 to 2024-07-31 |
+
+### Python Scripts Summary
+
+| File | Primary Function |
+|---|---|
+| `backend/main.py` | FastAPI application; all API endpoints; all seismic math (Mc, b-value, D₂, hazard, timeseries, fault fractal) |
+| `backend/models.py` | Pydantic data models for request/response validation |
+| `script.py` | Standalone RISEQ scraper (json5 method); development/testing utility |
+| `bs_script.py` | Standalone RISEQ scraper (BeautifulSoup method); development/testing utility |
+
+### React Components Summary
+
+| Component | UI Responsibility |
+|---|---|
+| `App.jsx` | Root; tab bar; shared state |
+| `SpatialAnalysisView.jsx` | Spatial Analysis tab layout |
+| `PrecursorMonitorView.jsx` | Precursor Monitor tab layout |
+| `FaultFractalView.jsx` | Fault Fractal tab layout |
+| `Sidebar.jsx` | Left panel: data loading, spatial mode, results |
+| `EarthquakeMap.jsx` | Leaflet map with markers and spatial circle |
+| `MagnitudeChart.jsx` | Gutenberg-Richter Plotly chart |
+| `CorrelationChart.jsx` | Correlation integral Plotly chart |
+| `PrecursorMonitor.jsx` | Timeseries parameter controls |
+| `D2TimeseriesChart.jsx` | D₂ over time Plotly chart |
+| `BValueTimeseriesChart.jsx` | b-value over time Plotly chart |
+| `AnomalyDetectionSummary.jsx` | Per-mainshock anomaly cards |
+| `ValidationMode.jsx` | Historical event presets panel |
